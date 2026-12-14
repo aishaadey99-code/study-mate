@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "821352860738",
+    "project_id": "study-mate-a6307",
+    "storage_bucket": "study-mate-a6307.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:821352860738:android:1816f4a9fe876a7f61b1db",
+        "android_client_info": {
+          "package_name": "com.example.study_mate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJ3zklcLzJ-KzsXy3nLAQVVEAiZu5YAUE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

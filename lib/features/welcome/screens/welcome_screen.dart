@@ -6,7 +6,14 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({
+    required this.onLogin,
+    required this.onRegister,
+    super.key,
+  });
+
+  final VoidCallback onLogin;
+  final VoidCallback onRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -21,22 +28,30 @@ class WelcomeScreen extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: isWide
-                      ? const Row(
+                      ? Row(
                           children: [
-                            Expanded(child: _WelcomeCopy()),
-                            SizedBox(width: AppSpacing.doubleExtraLarge),
-                            _AcademicCard(),
+                            Expanded(
+                              child: _WelcomeCopy(
+                                onLogin: onLogin,
+                                onRegister: onRegister,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.doubleExtraLarge),
+                            const _AcademicCard(),
                           ],
                         )
-                      : const Column(
+                      : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _WelcomeCopy(),
-                            SizedBox(height: AppSpacing.doubleExtraLarge),
+                            _WelcomeCopy(
+                              onLogin: onLogin,
+                              onRegister: onRegister,
+                            ),
+                            const SizedBox(height: AppSpacing.doubleExtraLarge),
                             Align(
                               alignment: Alignment.center,
-                              child: _AcademicCard(),
+                              child: const _AcademicCard(),
                             ),
                           ],
                         ),
@@ -51,7 +66,10 @@ class WelcomeScreen extends StatelessWidget {
 }
 
 class _WelcomeCopy extends StatelessWidget {
-  const _WelcomeCopy();
+  const _WelcomeCopy({required this.onLogin, required this.onRegister});
+
+  final VoidCallback onLogin;
+  final VoidCallback onRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +112,18 @@ class _WelcomeCopy extends StatelessWidget {
             'more clarity and calm to university life.',
             style: textTheme.bodyLarge,
           ),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        Wrap(
+          spacing: AppSpacing.medium,
+          runSpacing: AppSpacing.small,
+          children: [
+            ElevatedButton(
+              onPressed: onRegister,
+              child: const Text('Create your account'),
+            ),
+            OutlinedButton(onPressed: onLogin, child: const Text('Sign in')),
+          ],
         ),
       ],
     );

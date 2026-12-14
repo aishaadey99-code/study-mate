@@ -1,17 +1,26 @@
-# study_mate
+# Study Mate
 
-A new Flutter project.
+Study Mate is a university study planner built with Flutter for Android and
+the web.
 
-## Getting Started
+## Phase 1 foundation
 
-This project is a starting point for a Flutter application.
+The initial app foundation includes a centralized Material 3 theme, a
+responsive welcome screen, and feature-oriented folders for future work.
+Authentication, persistence, and dashboard functionality are not implemented
+yet.
 
-A few resources to get you started if this is your first Flutter project:
+## Run locally
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Source layout
+
+- `lib/app.dart` configures the app and its theme.
+- `lib/core/` contains shared constants, theme configuration, utilities, and
+  services.
+- `lib/features/` organizes feature screens and widgets.
+- `lib/shared/widgets/` contains reusable interface foundations.

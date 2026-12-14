@@ -15,10 +15,14 @@ Each signed-in user’s data is stored under their own document:
 
 - `users/{uid}/subjects/{subjectId}`
 - `users/{uid}/assignments/{assignmentId}`
+- `users/{uid}/studyStreak/summary`
+- `users/{uid}/studyDays/{yyyy-MM-dd}`
 
 The root `firestore.rules` file is referenced by `firebase.json`. Review and
 deploy these rules through Firebase when ready; they are not deployed
-automatically by this project.
+automatically by this project. The dashboard calculates overall and
+subject-level assignment progress from the Firestore streams and records one
+study check-in per user per local calendar day.
 
 ## Run locally
 

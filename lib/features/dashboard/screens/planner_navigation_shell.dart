@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/services/authentication_service.dart';
 import '../../../core/services/study_planner_repository.dart';
+import '../../../core/services/study_streak_service.dart';
 import '../../../core/utils/planner_error_message.dart';
 import '../../../models/assignment.dart';
 import '../../../models/subject.dart';
@@ -32,6 +33,7 @@ class PlannerNavigationShell extends StatefulWidget {
 
 class _PlannerNavigationShellState extends State<PlannerNavigationShell> {
   late final StudyPlannerRepository _repository;
+  late final StudyStreakService _streakService;
   late final Stream<List<Subject>> _subjectsStream;
   late final Stream<List<Assignment>> _assignmentsStream;
   int _selectedIndex = 0;
@@ -47,6 +49,10 @@ class _PlannerNavigationShellState extends State<PlannerNavigationShell> {
   void initState() {
     super.initState();
     _repository = FirestoreStudyPlannerRepository(
+      FirebaseFirestore.instance,
+      widget.user.uid,
+    );
+    _streakService = FirestoreStudyStreakService(
       FirebaseFirestore.instance,
       widget.user.uid,
     );
@@ -116,6 +122,7 @@ class _PlannerNavigationShellState extends State<PlannerNavigationShell> {
         final pages = [
           DashboardScreen(
             user: widget.user,
+            streakService: _streakService,
             subjectsStream: _subjectsStream,
             assignmentsStream: _assignmentsStream,
             onAddSubject: _addSubject,

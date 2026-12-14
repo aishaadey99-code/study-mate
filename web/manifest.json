@@ -1,11 +1,11 @@
 {
-    "name": "study_mate",
-    "short_name": "study_mate",
+    "name": "Study Mate",
+    "short_name": "Study Mate",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F5EA",
+    "theme_color": "#A4B494",
+    "description": "A cozy academic planner for organizing university subjects, assignments, deadlines, and study progress.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

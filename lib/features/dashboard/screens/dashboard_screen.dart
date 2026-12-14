@@ -3,17 +3,21 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/services/study_streak_service.dart';
 import '../../../core/utils/planner_error_message.dart';
 import '../../../models/assignment.dart';
 import '../../../models/subject.dart';
 import '../../../shared/widgets/feature_page_header.dart';
 import '../../../shared/widgets/planner_state_view.dart';
 import '../widgets/dashboard_metric_card.dart';
+import '../widgets/study_streak_card.dart';
+import '../widgets/subject_progress_card.dart';
 import '../widgets/upcoming_deadline_tile.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     required this.user,
+    required this.streakService,
     required this.subjectsStream,
     required this.assignmentsStream,
     required this.onAddSubject,
@@ -24,6 +28,7 @@ class DashboardScreen extends StatelessWidget {
   });
 
   final User user;
+  final StudyStreakService streakService;
   final Stream<List<Subject>> subjectsStream;
   final Stream<List<Assignment>> assignmentsStream;
   final VoidCallback onAddSubject;
@@ -62,6 +67,7 @@ class DashboardScreen extends StatelessWidget {
 
             return _DashboardContent(
               user: user,
+              streakService: streakService,
               subjects: subjects,
               assignments: assignmentSnapshot.data ?? const <Assignment>[],
               onAddSubject: onAddSubject,
@@ -79,6 +85,7 @@ class DashboardScreen extends StatelessWidget {
 class _DashboardContent extends StatelessWidget {
   const _DashboardContent({
     required this.user,
+    required this.streakService,
     required this.subjects,
     required this.assignments,
     required this.onAddSubject,
@@ -88,6 +95,7 @@ class _DashboardContent extends StatelessWidget {
   });
 
   final User user;
+  final StudyStreakService streakService;
   final List<Subject> subjects;
   final List<Assignment> assignments;
   final VoidCallback onAddSubject;
@@ -186,6 +194,10 @@ class _DashboardContent extends StatelessWidget {
                 totalCount: assignments.length,
                 progress: progress,
               ),
+              const SizedBox(height: AppSpacing.large),
+              StudyStreakCard(service: streakService),
+              const SizedBox(height: AppSpacing.large),
+              SubjectProgressCard(subjects: subjects, assignments: assignments),
               const SizedBox(height: AppSpacing.large),
               LayoutBuilder(
                 builder: (context, contentConstraints) {

@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:study_mate/core/services/study_planner_repository.dart';
+import 'package:study_mate/core/services/study_streak_service.dart';
 import 'package:study_mate/features/assignments/screens/assignments_screen.dart';
 import 'package:study_mate/features/dashboard/screens/dashboard_screen.dart';
+import 'package:study_mate/features/dashboard/widgets/study_streak_card.dart';
 import 'package:study_mate/features/subjects/screens/subjects_screen.dart';
 import 'package:study_mate/models/assignment.dart';
+import 'package:study_mate/models/study_streak.dart';
 import 'package:study_mate/models/subject.dart';
 
 void main() {
@@ -174,12 +177,15 @@ void main() {
       subjects: subjects,
       assignments: assignments,
     );
+    final streakService = _MemoryStreakService();
     addTearDown(repository.close);
+    addTearDown(streakService.close);
 
     await tester.pumpWidget(
       MaterialApp(
         home: DashboardScreen(
           user: _TestUser(),
+          streakService: streakService,
           subjectsStream: repository.watchSubjects(),
           assignmentsStream: repository.watchAssignments(),
           onAddSubject: () {},
@@ -196,6 +202,9 @@ void main() {
     expect(find.text('4'), findsOneWidget);
     expect(find.text('2 of 4 assignments completed'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
+    expect(find.text('Progress by subject'), findsOneWidget);
+    expect(find.text('2 of 2'), findsOneWidget);
+    expect(find.text('0 of 2'), findsOneWidget);
 
     await repository.saveAssignment(
       _assignment(
@@ -208,6 +217,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3 of 5 assignments completed'), findsOneWidget);
     expect(find.text('60%'), findsOneWidget);
+    expect(find.text('1 of 3'), findsOneWidget);
+  });
+
+  testWidgets('study streak check-in counts once and disables the action', (
+    tester,
+  ) async {
+    final service = _MemoryStreakService();
+    addTearDown(service.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: StudyStreakCard(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('0 days'), findsNWidgets(2));
+    expect(find.text('Mark today as studied'), findsOneWidget);
+
+    await tester.tap(find.text('Mark today as studied'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 day'), findsNWidgets(2));
+    expect(find.text('Studied today'), findsOneWidget);
+    expect(service.streak.currentStreak, 1);
+    expect(await service.checkInToday(), StudyCheckInResult.alreadyCheckedIn);
+    expect(service.streak.currentStreak, 1);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Studied today'),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('assignment list fits a narrow mobile viewport', (tester) async {
@@ -265,6 +307,22 @@ void main() {
       );
     },
   );
+
+  test('study streak handles consecutive days and missed days', () {
+    final firstDay = DateTime(2026, 1, 31);
+    final firstCheckIn = StudyStreak.empty('user-1').afterCheckIn(firstDay);
+    final sameDay = firstCheckIn.afterCheckIn(firstDay);
+    final nextDay = firstCheckIn.afterCheckIn(DateTime(2026, 2, 1));
+    final missedDay = DateTime(2026, 2, 3);
+    final restarted = nextDay.afterCheckIn(missedDay);
+
+    expect(sameDay.currentStreak, 1);
+    expect(nextDay.currentStreak, 2);
+    expect(nextDay.longestStreak, 2);
+    expect(nextDay.currentStreakOn(missedDay), 0);
+    expect(restarted.currentStreak, 1);
+    expect(restarted.longestStreak, 2);
+  });
 }
 
 Subject _subject({
@@ -407,4 +465,28 @@ class _TestUser implements User {
 class _UnexpectedFirestore implements FirebaseFirestore {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _MemoryStreakService implements StudyStreakService {
+  StudyStreak streak = StudyStreak.empty('user-1');
+  final _controller = StreamController<StudyStreak>.broadcast(sync: true);
+
+  @override
+  Stream<StudyStreak> watchStreak() async* {
+    yield streak;
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<StudyCheckInResult> checkInToday() async {
+    final today = DateTime.now();
+    if (streak.hasCheckedInOn(today)) {
+      return StudyCheckInResult.alreadyCheckedIn;
+    }
+    streak = streak.afterCheckIn(today);
+    _controller.add(streak);
+    return StudyCheckInResult.checkedIn;
+  }
+
+  Future<void> close() => _controller.close();
 }

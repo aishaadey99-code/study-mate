@@ -98,6 +98,35 @@ service cloud.firestore {
         ];
     }
 
+    function validStudyStreak(userId) {
+      return request.resource.data.keys().hasAll([
+          'uid',
+          'currentStreak',
+          'longestStreak',
+          'lastStudyDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'currentStreak',
+          'longestStreak',
+          'lastStudyDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.currentStreak is int
+        && request.resource.data.currentStreak >= 1
+        && request.resource.data.longestStreak is int
+        && request.resource.data.longestStreak
+          >= request.resource.data.currentStreak
+        && request.resource.data.lastStudyDate is string
+        && request.resource.data.lastStudyDate.matches(
+          '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        );
+    }
+
     match /users/{userId} {
       allow read: if isOwner(userId);
       allow create: if isOwner(userId)
@@ -138,6 +167,46 @@ service cloud.firestore {
         allow delete: if isOwner(userId)
           && resource.data.uid == userId;
       }
+
+      match /studyStreak/{streakId} {
+        allow read: if isOwner(userId) && streakId == 'summary';
+        allow create: if isOwner(userId)
+          && streakId == 'summary'
+          && validStudyStreak(userId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && streakId == 'summary'
+          && validStudyStreak(userId)
+          && resource.data.uid == userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /studyDays/{studyDate} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasAll([
+            'uid',
+            'dateKey',
+            'checkedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'uid',
+            'dateKey',
+            'checkedAt'
+          ])
+          && request.resource.data.uid == userId
+          && request.resource.data.dateKey == studyDate
+          && studyDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.checkedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

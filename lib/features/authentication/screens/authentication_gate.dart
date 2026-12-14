@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/services/authentication_service.dart';
+import '../../dashboard/screens/planner_navigation_shell.dart';
+import '../../welcome/screens/welcome_screen.dart';
 import 'login_screen.dart';
 import 'registration_screen.dart';
-import '../../dashboard/screens/dashboard_placeholder_screen.dart';
-import '../../welcome/screens/welcome_screen.dart';
 
 class AuthenticationGate extends StatelessWidget {
   const AuthenticationGate({required this.authenticationService, super.key});
@@ -30,7 +30,7 @@ class AuthenticationGate extends StatelessWidget {
 
         final user = snapshot.data;
         if (user != null) {
-          return DashboardPlaceholderScreen(
+          return PlannerNavigationShell(
             authenticationService: authenticationService,
             user: user,
           );

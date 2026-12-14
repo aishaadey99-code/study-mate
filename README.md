@@ -3,12 +3,22 @@
 Study Mate is a university study planner built with Flutter for Android and
 the web.
 
-## Phase 1 foundation
+## App foundation
 
-The initial app foundation includes a centralized Material 3 theme, a
-responsive welcome screen, and feature-oriented folders for future work.
-Authentication, persistence, and dashboard functionality are not implemented
-yet.
+The app uses a centralized Material 3 sage-and-cream theme, Firebase
+Authentication, and a responsive dashboard with subject and assignment
+management.
+
+## Firestore data
+
+Each signed-in user’s data is stored under their own document:
+
+- `users/{uid}/subjects/{subjectId}`
+- `users/{uid}/assignments/{assignmentId}`
+
+The root `firestore.rules` file is referenced by `firebase.json`. Review and
+deploy these rules through Firebase when ready; they are not deployed
+automatically by this project.
 
 ## Run locally
 

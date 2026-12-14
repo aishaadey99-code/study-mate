@@ -1,0 +1,143 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validUserProfile(userId) {
+      return request.resource.data.keys().hasAll([
+          'uid',
+          'fullName',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.fullName is string
+        && request.resource.data.email is string
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    function validSubject(userId) {
+      return request.resource.data.keys().hasAll([
+          'uid',
+          'name',
+          'code',
+          'description',
+          'colorValue',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'name',
+          'code',
+          'description',
+          'colorValue',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.code is string
+        && request.resource.data.code.size() <= 32
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.colorValue is int;
+    }
+
+    function validAssignment(userId) {
+      return request.resource.data.keys().hasAll([
+          'uid',
+          'title',
+          'description',
+          'subjectId',
+          'dueAt',
+          'priority',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'title',
+          'description',
+          'subjectId',
+          'dueAt',
+          'priority',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 2000
+        && request.resource.data.subjectId is string
+        && request.resource.data.subjectId.size() > 0
+        && exists(
+          /databases/$(database)/documents/users/$(userId)/subjects/$(request.resource.data.subjectId)
+        )
+        && request.resource.data.dueAt is timestamp
+        && request.resource.data.priority in ['low', 'medium', 'high']
+        && request.resource.data.status in [
+          'pending',
+          'inProgress',
+          'completed'
+        ];
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validUserProfile(userId)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(userId)
+        && validUserProfile(userId)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId)
+        && resource.data.uid == userId;
+
+      match /subjects/{subjectId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && validSubject(userId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && validSubject(userId)
+          && resource.data.uid == userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(userId)
+          && resource.data.uid == userId;
+      }
+
+      match /assignments/{assignmentId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && validAssignment(userId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && validAssignment(userId)
+          && resource.data.uid == userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(userId)
+          && resource.data.uid == userId;
+      }
+    }
+  }
+}

@@ -31,6 +31,19 @@ flutter pub get
 flutter run
 ```
 
+## Deploy to Vercel
+
+Connect the repository to Vercel with the repository root as the project root.
+The checked-in `vercel.json` runs `scripts/vercel-build.sh`, publishes
+`build/web`, and routes SPA requests to the Flutter entry point. The script uses
+an installed Flutter SDK when available; otherwise it obtains the stable SDK
+before resolving packages and building the release web app.
+
+The Firebase web options used by the app are in
+`lib/firebase_options.dart`; keep that file available to the build. Do not put
+private credentials in the repository. No Android or Firebase project settings
+are changed by the Vercel build.
+
 ## Source layout
 
 - `lib/app.dart` configures the app and its theme.
